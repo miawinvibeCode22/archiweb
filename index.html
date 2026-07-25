@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sophia Architect — B.Arch Portfolio & 3D Scroll Experience</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #000000;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    .font-outfit {
+      font-family: 'Outfit', sans-serif;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Fixed Canvas Background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Background Overlay Grid */
+    .bg-grid-overlay {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 100px 100px;
+    }
+
+    /* Scroll Reveal Animation Styles */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-section.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Equalizer Sound Wave Animation */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 20px; }
+    }
+    .animate-eq-1 { animation: eqBar 1.2s ease-in-out infinite 0s; }
+    .animate-eq-2 { animation: eqBar 0.9s ease-in-out infinite 0.2s; }
+    .animate-eq-3 { animation: eqBar 1.4s ease-in-out infinite 0.4s; }
+    .animate-eq-4 { animation: eqBar 0.8s ease-in-out infinite 0.1s; }
+    .animate-eq-5 { animation: eqBar 1.1s ease-in-out infinite 0.3s; }
+
+    /* 3D Perspective Card Styles */
+    .perspective-container {
+      perspective: 1200px;
+    }
+    .fan-card {
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-white selection:text-black">
+
+  <!-- 3D FRAME ANIMATION CANVAS (BACKGROUND) -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- FOREGROUND CONTENT CONTAINER -->
+  <div class="relative z-10 w-full min-h-screen">
+    
+    <!-- VIEW MODE CONTROL BAR (TOP RIGHT) -->
+    <div className="fixed top-4 right-4 z-40 hidden lg:flex items-center space-x-2 bg-neutral-900/80 backdrop-blur-md border border-neutral-800 px-3 py-1.5 rounded-full text-[11px] text-neutral-400 shadow-xl">
+      <span class="font-mono text-[10px] uppercase text-neutral-500">View Mode:</span>
+      <button id="btn-view-full" onclick="setViewMode('full')" class="px-2.5 py-1 rounded transition-colors bg-white text-black font-semibold cursor-pointer">
+        Full View
+      </button>
+      <button id="btn-view-card" onclick="setViewMode('card')" class="px-2.5 py-1 rounded transition-colors text-neutral-400 hover:text-white cursor-pointer">
+        Card Frame
+      </button>
+    </div>
+
+    <!-- MAIN HEADER NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-black/40 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 py-4 transition-all duration-300">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center space-x-3 text-white">
+          <div class="w-8 h-8 rounded-full border border-white/30 bg-white/10 flex items-center justify-center font-outfit font-bold text-sm tracking-tighter">
+            SA
+          </div>
+          <span class="font-outfit font-extrabold text-base tracking-widest uppercase">
+            SOPHIA <span class="text-neutral-500 font-light">ARCHITECT</span>
+          </span>
+        </a>
+
+        <!-- Navigation Items -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 backdrop-blur-md text-xs font-medium">
+          <a href="#hero" onclick="setActiveNav('work')" class="nav-item-btn px-3 py-1.5 rounded-full text-white bg-white/10 transition-colors" data-nav="work">INTRODUCTION</a>
+          <a href="#intro-section" onclick="setActiveNav('about')" class="nav-item-btn px-3 py-1.5 rounded-full text-neutral-400 hover:text-white transition-colors" data-nav="about">ABOUT ME</a>
+          <a href="#work-section" onclick="setActiveNav('passion')" class="nav-item-btn px-3 py-1.5 rounded-full text-neutral-400 hover:text-white transition-colors" data-nav="passion">EXPERIENCE</a>
+          <a href="#explorer-section" onclick="setActiveNav('blog')" class="nav-item-btn px-3 py-1.5 rounded-full text-neutral-400 hover:text-white transition-colors" data-nav="blog">PROJECTS</a>
+          <a href="#hiko-section" onclick="setActiveNav('contact')" class="nav-item-btn px-3 py-1.5 rounded-full text-neutral-400 hover:text-white transition-colors" data-nav="contact">CONTACT</a>
+        </nav>
+
+        <!-- Right Header Widgets -->
+        <div class="flex items-center space-x-3">
+          <!-- Sound Equalizer Widget -->
+          <div class="hidden sm:flex items-center space-x-1 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-neutral-400">
+            <div class="flex items-end space-x-[2px] h-5 w-4">
+              <span class="w-[2px] bg-white rounded-full animate-eq-1"></span>
+              <span class="w-[2px] bg-white rounded-full animate-eq-2"></span>
+              <span class="w-[2px] bg-white rounded-full animate-eq-3"></span>
+              <span class="w-[2px] bg-white rounded-full animate-eq-4"></span>
+            </div>
+            <span class="text-[10px] font-mono tracking-wider ml-1">AUDIO</span>
+          </div>
+
+          <!-- Search Trigger Button -->
+          <button onclick="openSearchModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors cursor-pointer" aria-label="Search">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- SECTION 1: HERO SLIDE BANNER (BannerFrame) -->
+    <section id="hero" class="w-full min-h-screen pt-24 pb-12 px-4 sm:px-8 md:px-12 flex flex-col justify-between reveal-section">
+      <div id="hero-container" class="relative w-full min-h-[640px] md:min-h-[720px] bg-black/60 border border-white/20 rounded-[32px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 md:p-14 backdrop-blur-xl shadow-2xl transition-all duration-500">
+        
+        <!-- Top Metadata Row -->
+        <div class="w-full flex items-center justify-between z-20">
+          <div class="flex items-center space-x-3">
+            <span id="hero-series-number" class="text-xs font-mono tracking-widest text-neutral-400 uppercase bg-white/10 px-3 py-1 rounded-full border border-white/15">
+              01 / 03
+            </span>
+            <span id="hero-category" class="text-xs font-mono tracking-widest text-neutral-300 uppercase hidden sm:inline-block">
+              LANDSCAPE ARCHITECTURE
+            </span>
+          </div>
+          <div class="text-xs font-mono tracking-widest text-neutral-500 uppercase">
+            B.ARCH PORTFOLIO // 2026
+          </div>
+        </div>
+
+        <!-- Main Center Hero Content -->
+        <div class="relative z-20 my-auto py-12 max-w-3xl space-y-6">
+          <div class="space-y-2">
+            <span id="hero-subtitle" class="text-base sm:text-lg text-neutral-300 font-light tracking-wide block">
+              This is my
+            </span>
+            <h1 id="hero-title" class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white font-outfit uppercase leading-none">
+              Portfolio
+            </h1>
+          </div>
+          
+          <p id="hero-description" class="text-sm sm:text-base text-neutral-300 font-light leading-relaxed max-w-xl">
+            An architectural exploration into elevated tranquility, sharp ridge silhouettes, and alpine minimalism.
+          </p>
+
+          <div class="pt-4 flex items-center space-x-4">
+            <a href="#work-section" class="inline-flex items-center space-x-2 px-8 py-3.5 rounded-full bg-white text-black font-semibold text-xs sm:text-sm hover:bg-neutral-200 transition-all duration-300 shadow-xl cursor-pointer">
+              <span>Explore Projects</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-black"></i>
+            </a>
+            <button onclick="openSeriesModal()" class="inline-flex items-center space-x-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/25 text-white font-semibold text-xs sm:text-sm hover:bg-white/20 transition-all cursor-pointer backdrop-blur-md">
+              <span>View Details</span>
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Controls & Slide Switcher -->
+        <div class="w-full flex flex-col sm:flex-row items-center justify-between z-20 pt-6 border-t border-white/10 gap-4">
+          <!-- Slide Selector Buttons -->
+          <div class="flex items-center space-x-3">
+            <button onclick="setHeroSlide(0)" id="slide-dot-0" class="slide-dot-btn px-4 py-2 rounded-full text-xs font-mono transition-all border border-white bg-white text-black font-bold">
+              01 Mountains
+            </button>
+            <button onclick="setHeroSlide(1)" id="slide-dot-1" class="slide-dot-btn px-4 py-2 rounded-full text-xs font-mono transition-all border border-white/20 text-neutral-400 hover:text-white">
+              02 Oceans
+            </button>
+            <button onclick="setHeroSlide(2)" id="slide-dot-2" class="slide-dot-btn px-4 py-2 rounded-full text-xs font-mono transition-all border border-white/20 text-neutral-400 hover:text-white">
+              03 Deserts
+            </button>
+          </div>
+
+          <!-- Items Count Badge -->
+          <div class="flex items-center space-x-2 text-xs font-mono text-neutral-400">
+            <span>ITEMS COUNT:</span>
+            <span id="hero-items-count" class="text-white font-bold bg-white/10 px-2.5 py-0.5 rounded border border-white/20">12</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTRO BANNER (ABOUT ME OVERLAY) -->
+    <section id="intro-section" class="w-full py-16 px-4 sm:px-8 md:px-12 reveal-section">
+      <div class="relative w-full min-h-[640px] md:min-h-[700px] bg-black/70 border border-white/20 rounded-[32px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 md:p-12 backdrop-blur-2xl shadow-2xl">
+        
+        <!-- Top Contact Links -->
+        <div class="w-full flex items-center justify-between z-30 relative">
+          <div class="flex flex-col space-y-2">
+            <span class="text-xs sm:text-sm text-neutral-300 font-light tracking-wide">
+              Contact Sophia Architect
+            </span>
+            <div class="flex items-center space-x-2">
+              <a href="mailto:sophia.carter@architecture-design.com" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center text-white transition-all cursor-pointer" aria-label="Email">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </a>
+              <a href="#hiko-section" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center text-white transition-all cursor-pointer" aria-label="Send Message">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="text-xs font-mono tracking-widest text-neutral-400 uppercase">
+            ARCHITECTURAL DESIGNER // 2026
+          </div>
+        </div>
+
+        <!-- Main Content Area with Big Watermarked Text -->
+        <div class="relative w-full flex-1 flex items-center my-auto z-10 py-12">
+          
+          <!-- Big Background Watermark "ABOUT ME" -->
+          <div class="absolute right-0 sm:right-6 md:right-12 top-1/2 -translate-y-1/2 z-0 pointer-events-none select-none text-right font-outfit uppercase font-extrabold tracking-tight leading-[0.82] text-white/10">
+            <div class="text-[70px] sm:text-[110px] md:text-[140px] lg:text-[180px]">
+              ABOUT
+            </div>
+            <div class="text-[70px] sm:text-[110px] md:text-[140px] lg:text-[180px] pr-6 sm:pr-14">
+              ME
+            </div>
+          </div>
+
+          <!-- Glassmorphic Info Panel -->
+          <div class="relative z-10 w-full max-w-lg md:max-w-xl bg-white/[0.08] backdrop-blur-2xl border border-white/20 rounded-2xl p-6 sm:p-8 md:p-10 shadow-2xl flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white font-outfit leading-tight border-l-4 border-white pl-4">
+                About me
+              </h2>
+              <div class="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed space-y-3">
+                <p>
+                  Hello, I'm <strong>Sophia Carter</strong>, an architectural designer passionate about creating thoughtful, sustainable, and human-centered spaces. I believe architecture should not only solve functional challenges but also improve the way people experience their environment.
+                </p>
+                <p>
+                  I hold a Bachelor of Architecture (B.Arch) with strong technical command in <strong>Revit BIM, Rhino 3D, Grasshopper, AutoCAD, and V-Ray rendering</strong>. I am eager to contribute my creative vision, technical precision, and physical modeling craftsmanship to forward-thinking projects.
+                </p>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="pt-2">
+              <a href="#work-section" class="inline-flex items-center justify-center px-8 py-3 rounded-full border border-white/80 bg-white/10 hover:bg-white hover:text-black text-white text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-lg cursor-pointer">
+                My experience & work
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: PORTFOLIO & EXPERIENCE TABS (WORK SECTION) -->
+    <section id="work-section" class="w-full bg-black/80 py-24 px-6 sm:px-12 md:px-16 border-t border-white/10 backdrop-blur-2xl reveal-section">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-white/10 pb-8 gap-4">
+          <div>
+            <span class="text-xs font-mono text-neutral-400 tracking-widest uppercase mb-2 block">
+              GRADUATE ARCHITECT PORTFOLIO // 2026
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white font-outfit">
+              Experience & Capabilities
+            </h2>
+          </div>
+          
+          <!-- Sub Nav Tabs -->
+          <div class="flex flex-wrap items-center gap-2 bg-white/5 border border-white/10 p-1.5 rounded-full text-xs font-medium">
+            <button onclick="setTabNav('work')" id="tab-work" class="tab-nav-btn px-4 py-2 rounded-full text-white bg-white/20 transition-all font-semibold cursor-pointer">
+              Work Experience
+            </button>
+            <button onclick="setTabNav('about')" id="tab-about" class="tab-nav-btn px-4 py-2 rounded-full text-neutral-400 hover:text-white transition-all cursor-pointer">
+              B.Arch Profile
+            </button>
+            <button onclick="setTabNav('passion')" id="tab-passion" class="tab-nav-btn px-4 py-2 rounded-full text-neutral-400 hover:text-white transition-all cursor-pointer">
+              Software & Skills
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Tab Contents -->
+        <div id="tab-content-work" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Work Card 1 -->
+          <div onclick="openSeriesModal()" class="group bg-neutral-900/60 border border-white/15 rounded-2xl p-6 sm:p-8 hover:border-white/50 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[260px] backdrop-blur-xl shadow-xl hover:-translate-y-1">
+            <div>
+              <div class="flex justify-between items-center text-xs font-mono text-neutral-400 mb-4">
+                <span class="text-neutral-300 font-medium">Studio Practice • 2024 - 2025</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3 font-outfit">
+                Junior Architectural Assistant
+              </h3>
+              <p class="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                Collaborated on schematic design and BIM modeling in Revit for residential & commercial projects, drafting construction documentation and detail sets.
+              </p>
+            </div>
+            <div class="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 font-mono">
+              <span>BIM / REVIT</span>
+              <span class="text-white">Read Details →</span>
+            </div>
+          </div>
+
+          <!-- Work Card 2 -->
+          <div onclick="openSeriesModal()" class="group bg-neutral-900/60 border border-white/15 rounded-2xl p-6 sm:p-8 hover:border-white/50 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[260px] backdrop-blur-xl shadow-xl hover:-translate-y-1">
+            <div>
+              <div class="flex justify-between items-center text-xs font-mono text-neutral-400 mb-4">
+                <span class="text-neutral-300 font-medium">Digital Design • 2023 - 2024</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3 font-outfit">
+                3D Visualizer & Computational Design
+              </h3>
+              <p class="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                Produced high-resolution V-Ray and Rhino 3D renderings, parametric facade options using Grasshopper, and client presentation boards for urban masterplans.
+              </p>
+            </div>
+            <div class="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 font-mono">
+              <span>RHINO / V-RAY</span>
+              <span class="text-white">Read Details →</span>
+            </div>
+          </div>
+
+          <!-- Work Card 3 -->
+          <div onclick="openSeriesModal()" class="group bg-neutral-900/60 border border-white/15 rounded-2xl p-6 sm:p-8 hover:border-white/50 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[260px] backdrop-blur-xl shadow-xl hover:-translate-y-1">
+            <div>
+              <div class="flex justify-between items-center text-xs font-mono text-neutral-400 mb-4">
+                <span class="text-neutral-300 font-medium">Environmental Architecture • 2022 - 2023</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3 font-outfit">
+                Sustainability & Site Research Intern
+              </h3>
+              <p class="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+                Conducted site sun-path and CFD airflow analyses, prepared environmental impact studies, and assisted in material selection for LEED-certified timber structures.
+              </p>
+            </div>
+            <div class="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 font-mono">
+              <span>LEED / CFD</span>
+              <span class="text-white">Read Details →</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content About -->
+        <div id="tab-content-about" class="hidden max-w-3xl space-y-6 text-neutral-200 font-light text-base leading-relaxed bg-neutral-900/60 p-8 rounded-2xl border border-white/15 backdrop-blur-xl">
+          <p>
+            <strong>Bachelor of Architecture (B.Arch) Graduate</strong> with a focus on sustainable building technology, minimalist spatial geometry, and digital representation. Seeking full-time junior architect or architectural designer positions within a collaborative practice.
+          </p>
+          <p>
+            Proficient in BIM modeling (Revit), parametric computational design (Rhino + Grasshopper), CAD drafting (AutoCAD), photorealistic rendering (V-Ray / Enscape), and physical timber/laser-cut architectural modeling.
+          </p>
+        </div>
+
+        <!-- Tab Content Passion / Skills -->
+        <div id="tab-content-passion" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="p-8 bg-neutral-900/60 border border-white/15 rounded-2xl backdrop-blur-xl space-y-3">
+            <i data-lucide="compass" class="w-8 h-8 text-white"></i>
+            <h4 class="text-xl font-bold text-white font-outfit">Technical & Software Skills</h4>
+            <p class="text-xs text-neutral-300 leading-relaxed">
+              Autodesk Revit, Rhino 3D, Grasshopper, AutoCAD, V-Ray, Enscape, Photoshop, InDesign, Illustrator, building performance simulation, physical model fabrication.
+            </p>
+          </div>
+          <div class="p-8 bg-neutral-900/60 border border-white/15 rounded-2xl backdrop-blur-xl space-y-3">
+            <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
+            <h4 class="text-xl font-bold text-white font-outfit">Design Focus & Work Ethic</h4>
+            <p class="text-xs text-neutral-300 leading-relaxed">
+              Strong understanding of building codes, construction detailing, passive solar strategies, material sustainability, structural logic, and team collaboration.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: ATHENS EXPLORER 3D PERSPECTIVE CAROUSEL -->
+    <section id="explorer-section" class="w-full py-16 px-4 sm:px-8 md:px-12 text-white overflow-hidden reveal-section">
+      <div class="relative w-full min-h-[820px] bg-black/70 border border-white/20 rounded-[32px] p-4 sm:p-8 flex flex-col justify-between overflow-hidden shadow-2xl backdrop-blur-2xl">
+        
+        <!-- Top Spatial Control Bar -->
+        <div class="w-full max-w-4xl mx-auto z-30 bg-neutral-900/80 border border-white/20 rounded-full px-4 py-2.5 backdrop-blur-xl flex items-center justify-between text-neutral-300 text-xs shadow-xl">
+          <div class="flex items-center space-x-2">
+            <button class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="grid" class="w-4 h-4"></i></button>
+            <button onclick="prevFanCard()" class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button onclick="nextFanCard()" class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+
+          <div class="flex-1 max-w-md mx-3 bg-white/5 border border-white/10 rounded-full px-4 py-2 flex items-center justify-between text-xs text-neutral-200">
+            <span class="font-serif text-[11px] text-neutral-400">aA</span>
+            <div class="flex items-center space-x-2 text-white font-bold tracking-wider">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-neutral-400"></i>
+              <span class="text-sm font-black font-outfit uppercase tracking-widest text-white">My Projects</span>
+            </div>
+            <i data-lucide="mic" class="w-3.5 h-3.5 text-neutral-400"></i>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="plus" class="w-4 h-4"></i></button>
+            <button class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+            <button class="p-1.5 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="copy" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        <!-- 3D Fan Carousel Canvas Container -->
+        <div class="relative w-full flex-1 flex items-center justify-center my-8 min-h-[480px] perspective-container">
+          <div id="fan-card-wrapper" class="relative w-full max-w-5xl h-[480px] flex items-center justify-center">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Pill Controls & Indicator -->
+        <div class="w-full flex flex-col items-center z-30 space-y-4 pt-2">
+          <div class="bg-neutral-900/90 border border-white/20 rounded-full px-5 py-2.5 backdrop-blur-xl flex items-center space-x-5 shadow-2xl">
+            <button onclick="prevFanCard()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-all">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center space-x-3">
+              <img id="fan-pill-img" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=150&q=80" alt="Project Thumbnail" class="w-9 h-9 rounded-full object-cover border border-white/30">
+              <div class="text-left">
+                <div id="fan-pill-title" class="text-xs font-semibold text-white tracking-wide">My Projects — Aura Pavilion</div>
+                <div class="text-[10px] text-neutral-400 font-light">Modern Architectural Designs & Spatial Concepts</div>
+              </div>
+            </div>
+            <button onclick="nextFanCard()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-all">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: FINANCIAL INDICATORS BENTO GRID -->
+    <section id="financial-section" class="w-full py-16 px-4 sm:px-8 md:px-12 text-white overflow-hidden reveal-section">
+      <div class="relative w-full min-h-[720px] bg-black/70 border border-white/20 rounded-[32px] p-6 sm:p-10 md:p-12 shadow-2xl backdrop-blur-2xl flex flex-col justify-between">
+        
+        <!-- Top Tag Bar -->
+        <div class="w-full flex items-center justify-between z-10 pb-6">
+          <div class="flex items-center space-x-2 text-xs sm:text-sm text-neutral-300 font-light tracking-wide">
+            <span>Investment project</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+            <span class="text-neutral-400">New residential complex</span>
+          </div>
+
+          <a href="#hiko-section" class="inline-flex items-center space-x-2 text-xs sm:text-sm font-medium text-neutral-200 hover:text-white transition-colors">
+            <span>Talk to us</span>
+            <div class="w-7 h-7 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-white">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+            </div>
+          </a>
+        </div>
+
+        <!-- Section Title -->
+        <div class="z-10 my-4 max-w-3xl">
+          <h2 class="text-4xl sm:text-6xl font-bold tracking-tight text-white font-outfit leading-tight">
+            Achievement
+          </h2>
+        </div>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 z-10 pt-4 mt-auto">
+          <!-- Total Cost Card -->
+          <div class="md:col-span-3 bg-neutral-900/60 border border-white/20 rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative min-h-[220px] backdrop-blur-xl">
+            <p class="text-xs sm:text-sm text-neutral-200 font-medium tracking-wide">The total cost of the project</p>
+            <div class="mt-8">
+              <div class="text-4xl sm:text-5xl font-extrabold text-white font-outfit tracking-tight">227</div>
+              <p class="text-xs text-neutral-300 font-light mt-1">thousand dollars</p>
+            </div>
+            <div class="absolute bottom-4 right-4 w-9 h-9 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center text-white">
+              <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <!-- Financial Investments Progress Card -->
+          <div class="md:col-span-5 bg-neutral-900/60 border border-white/20 rounded-2xl p-6 sm:p-8 flex flex-col justify-between min-h-[220px] backdrop-blur-xl space-y-4">
+            <h3 class="text-sm sm:text-base font-semibold text-white">Financial investments</h3>
+            <div class="space-y-3">
+              <div>
+                <p class="text-xs text-neutral-300 mb-1">Investments</p>
+                <div class="flex items-center justify-between space-x-3">
+                  <div class="flex-1 h-6 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/15">
+                    <div class="h-full bg-white rounded-full w-[70%]"></div>
+                  </div>
+                  <span class="text-xs font-semibold text-white font-mono">113,5 $</span>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs text-neutral-300 mb-1">Attracted funds</p>
+                <div class="flex items-center justify-between space-x-3">
+                  <div class="flex-1 h-6 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/15">
+                    <div class="h-full bg-white rounded-full w-[45%]"></div>
+                  </div>
+                  <span class="text-xs font-semibold text-white font-mono">45,4 $</span>
+                </div>
+              </div>
+              <div>
+                <p class="text-xs text-neutral-300 mb-1">Own funds</p>
+                <div class="flex items-center justify-between space-x-3">
+                  <div class="flex-1 h-6 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/15">
+                    <div class="h-full bg-white rounded-full w-[60%]"></div>
+                  </div>
+                  <span class="text-xs font-semibold text-white font-mono">68,1 $</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payback & Image Mini Grid -->
+          <div class="md:col-span-4 grid grid-cols-2 gap-4">
+            <div class="bg-neutral-900/60 border border-white/20 rounded-2xl p-5 flex flex-col justify-between backdrop-blur-xl">
+              <p class="text-xs text-neutral-300 font-medium">Payback period</p>
+              <div>
+                <span class="text-3xl sm:text-4xl font-bold text-white font-outfit">5</span>
+                <span class="text-xs text-neutral-400 ml-1.5">years</span>
+              </div>
+            </div>
+
+            <div class="bg-neutral-900/60 border border-white/20 rounded-2xl overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80" alt="Building preview" class="w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-500">
+            </div>
+
+            <div class="bg-neutral-900/60 border border-white/20 rounded-2xl overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80" alt="Tower preview" class="w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-500">
+            </div>
+
+            <div class="bg-neutral-900/60 border border-white/20 rounded-2xl p-5 flex flex-col justify-between backdrop-blur-xl">
+              <p class="text-xs text-neutral-300 font-medium">Net profit</p>
+              <div>
+                <div class="text-2xl sm:text-3xl font-bold text-white font-outfit">1,1</div>
+                <p class="text-xs text-neutral-400">mln dollars</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 6: HIKO HIKING / CONTACT BANNER -->
+    <section id="hiko-section" class="w-full py-16 px-4 sm:px-8 md:px-12 text-white overflow-hidden reveal-section">
+      <div class="relative w-full min-h-[580px] bg-black/70 border border-white/20 rounded-[32px] p-6 sm:p-10 md:p-14 shadow-2xl backdrop-blur-2xl flex flex-col justify-between">
+        
+        <div class="relative z-10 max-w-xl my-auto space-y-6 py-6">
+          <!-- Avatar Stack -->
+          <div class="flex items-center space-x-3">
+            <div class="flex -space-x-2 overflow-hidden shrink-0">
+              <img class="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Avatar 1">
+              <img class="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="Avatar 2">
+              <img class="inline-block h-8 w-8 rounded-full ring-2 ring-black object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Avatar 3">
+            </div>
+            <p class="text-xs sm:text-sm text-neutral-300 font-light">
+              Trusted by 150+ people on LinkedIn and 10+ companies
+            </p>
+          </div>
+
+          <h2 class="text-5xl sm:text-7xl font-extrabold tracking-tight text-white font-outfit leading-none">
+            Contact Me
+          </h2>
+
+          <div class="space-y-3 text-xs sm:text-sm text-neutral-300 font-light max-w-md bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-md">
+            <div class="flex items-center space-x-3">
+              <i data-lucide="phone" class="w-4 h-4 text-neutral-400"></i>
+              <a href="tel:+15552345678" class="hover:underline font-mono">+1 (555) 234-5678</a>
+            </div>
+            <div class="flex items-center space-x-3">
+              <i data-lucide="mail" class="w-4 h-4 text-neutral-400"></i>
+              <a href="mailto:sophia.architect@design.com" class="hover:underline font-mono">sophia.architect@design.com</a>
+            </div>
+            <div class="flex items-center space-x-3">
+              <i data-lucide="linkedin" class="w-4 h-4 text-neutral-400"></i>
+              <a href="https://linkedin.com" target="_blank" class="hover:underline font-mono">linkedin.com/in/sophia-architect</a>
+            </div>
+          </div>
+
+          <div>
+            <button onclick="openContactModal()" class="inline-flex items-center space-x-2 px-8 py-3.5 rounded-full bg-white text-black font-semibold text-xs sm:text-sm hover:bg-neutral-200 transition-all duration-300 shadow-xl cursor-pointer">
+              <span>More information</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-black"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full flex justify-end z-10 pt-4 border-t border-white/10">
+          <span class="text-[10px] font-mono tracking-widest text-neutral-500 uppercase">
+            SOPHIA ARCHITECTURE // 2026
+          </span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="w-full bg-black/90 border-t border-white/10 py-10 text-center text-xs text-neutral-500 font-mono relative z-20 backdrop-blur-xl">
+      © 2026 Sophia Architect. All rights reserved. Built with smooth 3D scroll physics.
+    </footer>
+
+  </div>
+
+  <!-- CONTACT MODAL DIALOG -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity">
+    <div class="relative w-full max-w-lg bg-neutral-950 border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-white">
+      <button onclick="closeContactModal()" class="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white transition-colors cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div id="modal-form-view">
+        <h3 class="text-2xl font-bold font-outfit text-white mb-1">Send an Inquiry</h3>
+        <p class="text-xs text-neutral-400 mb-6">Have a question or proposal for Sophia? Fill in your details below.</p>
+        
+        <form onsubmit="handleModalSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs text-neutral-300 font-medium mb-1">Your Name *</label>
+            <input type="text" required placeholder="Jane Doe" class="w-full px-4 py-2.5 bg-neutral-900 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-white">
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-300 font-medium mb-1">Email Address *</label>
+            <input type="email" required placeholder="jane@company.com" class="w-full px-4 py-2.5 bg-neutral-900 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-white">
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-300 font-medium mb-1">Question / Message *</label>
+            <textarea required rows="3" placeholder="Type your message or project inquiry..." class="w-full px-4 py-2.5 bg-neutral-900 border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:border-white resize-none"></textarea>
+          </div>
+          <div class="pt-2 flex justify-end space-x-3">
+            <button type="button" onclick="closeContactModal()" class="px-5 py-2.5 rounded-full border border-white/20 text-xs text-neutral-300 hover:text-white hover:bg-white/10">Cancel</button>
+            <button type="submit" class="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200">
+              <span>Submit</span>
+              <i data-lucide="send" class="w-3.5 h-3.5 text-black"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="modal-success-view" class="hidden py-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-xl font-bold font-outfit text-white">Message Sent Successfully</h3>
+        <p class="text-xs text-neutral-300 max-w-sm mx-auto leading-relaxed">Thank you! Your inquiry has been sent to Sophia. She will reply shortly.</p>
+        <button onclick="closeContactModal()" class="px-6 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-lg bg-neutral-950 border border-white/20 rounded-3xl p-6 shadow-2xl text-white space-y-4">
+      <div class="flex items-center justify-between border-b border-white/15 pb-4">
+        <div class="flex items-center space-x-3 w-full">
+          <i data-lucide="search" class="w-5 h-5 text-neutral-400"></i>
+          <input type="text" placeholder="Search projects, skills, or experience..." class="w-full bg-transparent text-sm text-white focus:outline-none">
+        </div>
+        <button onclick="closeSearchModal()" class="p-1 text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="text-xs text-neutral-400 space-y-2">
+        <p class="font-mono text-[10px] uppercase text-neutral-500">Quick suggestions:</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 cursor-pointer">BIM / Revit</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 cursor-pointer">Aura Pavilion</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 cursor-pointer">Rhino + Grasshopper</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 cursor-pointer">Horizon Tower</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERIES DRAWER MODAL -->
+  <div id="series-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-2xl bg-neutral-950 border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-white space-y-6">
+      <button onclick="closeSeriesModal()" class="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div>
+        <span class="text-xs font-mono text-neutral-400 uppercase tracking-widest">ARCHITECTURAL CASE STUDY</span>
+        <h3 class="text-3xl font-bold font-outfit text-white mt-1">Project Portfolio Overview</h3>
+      </div>
+      <p class="text-sm text-neutral-300 font-light leading-relaxed">
+        This portfolio showcases high-precision digital design, environmental performance optimization, and physical model fabrication created during studio practice and B.Arch studies.
+      </p>
+      <div class="grid grid-cols-2 gap-4 text-xs font-mono">
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+          <span class="text-neutral-500 block">SOFTWARE</span>
+          <span class="text-white font-semibold">Revit, Rhino 3D, Grasshopper</span>
+        </div>
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+          <span class="text-neutral-500 block">FOCUS AREA</span>
+          <span class="text-white font-semibold">Sustainable & Civic Architecture</span>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeSeriesModal()" class="px-6 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-neutral-200">Close Window</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- JAVASCRIPT LOGIC FOR SMOOTH 3D CANVAS & INTERACTIVE COMPONENTS -->
+  <script>
+    // ----------------------------------------------------
+    // 1. SMOOTH 3D FRAME ANIMATION CANVAS LOGIC
+    // ----------------------------------------------------
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const TOTAL_FRAMES = 297;
+    const images = [];
+    let loadedCount = 0;
+    
+    let currentFrame = 0;
+    let targetFrame = 0;
+    let isInitialRender = false;
+
+    // Preload image frames
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const img = new Image();
+      const frameNum = String(i).padStart(3, '0');
+      img.src = `images/ezgif-frame-${frameNum}.jpg`;
+      img.onload = () => {
+        loadedCount++;
+        if (!isInitialRender && i === 1) {
+          isInitialRender = true;
+          resizeCanvas();
+          renderFrame(0);
+        }
+      };
+      images.push(img);
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      renderFrame(Math.round(currentFrame));
+    }
+
+    function renderFrame(frameIndex) {
+      const img = images[frameIndex];
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const cWidth = canvas.width;
+      const cHeight = canvas.height;
+
+      ctx.clearRect(0, 0, cWidth, cHeight);
+
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      const canvasAspect = cWidth / cHeight;
+
+      let drawWidth, drawHeight, offsetX, offsetY;
+
+      if (canvasAspect > imgAspect) {
+        drawWidth = cWidth;
+        drawHeight = cWidth / imgAspect;
+        offsetX = 0;
+        offsetY = (cHeight - drawHeight) / 2;
+      } else {
+        drawWidth = cHeight * imgAspect;
+        drawHeight = cHeight;
+        offsetX = (cWidth - drawWidth) / 2;
+        offsetY = 0;
+      }
+
+      ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+    }
+
+    function getTargetFrame() {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) return 0;
+      const scrollFraction = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      return scrollFraction * (TOTAL_FRAMES - 1);
+    }
+
+    let lastFrameDrawn = -1;
+
+    function animateCanvas() {
+      targetFrame = getTargetFrame();
+      
+      // Smooth linear interpolation (lerp)
+      const diff = targetFrame - currentFrame;
+      if (Math.abs(diff) > 0.001) {
+        currentFrame += diff * 0.12;
+      } else {
+        currentFrame = targetFrame;
+      }
+
+      const frameToDraw = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(currentFrame)));
+      if (frameToDraw !== lastFrameDrawn) {
+        renderFrame(frameToDraw);
+        lastFrameDrawn = frameToDraw;
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(animateCanvas);
+
+
+    // ----------------------------------------------------
+    // 2. SCROLL REVEAL ANIMATIONS (Intersection Observer)
+    // ----------------------------------------------------
+    const revealElements = document.querySelectorAll('.reveal-section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    revealElements.forEach(el => observer.observe(el));
+
+
+    // ----------------------------------------------------
+    // 3. HERO SLIDES LOGIC (Mountains, Oceans, Deserts)
+    // ----------------------------------------------------
+    const HERO_SLIDES = [
+      {
+        subtitle: 'This is my',
+        title: 'Portfolio',
+        description: 'An architectural exploration into elevated tranquility, sharp ridge silhouettes, and alpine minimalism.',
+        seriesNumber: '01 / 03',
+        category: 'LANDSCAPE ARCHITECTURE',
+        itemsCount: 12
+      },
+      {
+        subtitle: 'The depth of the',
+        title: 'Oceans',
+        description: 'Immersion in monochromatic water forms, abyssal quietude, and fluid coastal geometry.',
+        seriesNumber: '02 / 03',
+        category: 'OCEANOGRAPHIC FORM',
+        itemsCount: 16
+      },
+      {
+        subtitle: 'The silence of the',
+        title: 'Deserts',
+        description: 'Stark horizons, wind-sculpted sand contours, and eternal monochromatic landscapes.',
+        seriesNumber: '03 / 03',
+        category: 'MONOLITHIC LANDSCAPES',
+        itemsCount: 9
+      }
+    ];
+
+    function setHeroSlide(index) {
+      const slide = HERO_SLIDES[index];
+      document.getElementById('hero-subtitle').innerText = slide.subtitle;
+      document.getElementById('hero-title').innerText = slide.title;
+      document.getElementById('hero-description').innerText = slide.description;
+      document.getElementById('hero-series-number').innerText = slide.seriesNumber;
+      document.getElementById('hero-category').innerText = slide.category;
+      document.getElementById('hero-items-count').innerText = slide.itemsCount;
+
+      document.querySelectorAll('.slide-dot-btn').forEach((btn, i) => {
+        if (i === index) {
+          btn.className = 'slide-dot-btn px-4 py-2 rounded-full text-xs font-mono transition-all border border-white bg-white text-black font-bold';
+        } else {
+          btn.className = 'slide-dot-btn px-4 py-2 rounded-full text-xs font-mono transition-all border border-white/20 text-neutral-400 hover:text-white';
+        }
+      });
+    }
+
+    function setViewMode(mode) {
+      const heroContainer = document.getElementById('hero-container');
+      const btnFull = document.getElementById('btn-view-full');
+      const btnCard = document.getElementById('btn-view-card');
+
+      if (mode === 'card') {
+        heroContainer.classList.add('max-w-6xl', 'mx-auto');
+        btnCard.className = 'px-2.5 py-1 rounded transition-colors bg-white text-black font-semibold cursor-pointer';
+        btnFull.className = 'px-2.5 py-1 rounded transition-colors text-neutral-400 hover:text-white cursor-pointer';
+      } else {
+        heroContainer.classList.remove('max-w-6xl', 'mx-auto');
+        btnFull.className = 'px-2.5 py-1 rounded transition-colors bg-white text-black font-semibold cursor-pointer';
+        btnCard.className = 'px-2.5 py-1 rounded transition-colors text-neutral-400 hover:text-white cursor-pointer';
+      }
+    }
+
+    function setActiveNav(navKey) {
+      document.querySelectorAll('.nav-item-btn').forEach(btn => {
+        if (btn.getAttribute('data-nav') === navKey) {
+          btn.classList.add('text-white', 'bg-white/10');
+          btn.classList.remove('text-neutral-400');
+        } else {
+          btn.classList.remove('text-white', 'bg-white/10');
+          btn.classList.add('text-neutral-400');
+        }
+      });
+    }
+
+
+    // ----------------------------------------------------
+    // 4. PORTFOLIO WORK TAB SWITCHER
+    // ----------------------------------------------------
+    function setTabNav(tabKey) {
+      document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+        btn.classList.remove('text-white', 'bg-white/20', 'font-semibold');
+        btn.classList.add('text-neutral-400');
+      });
+      document.getElementById('tab-' + tabKey).classList.add('text-white', 'bg-white/20', 'font-semibold');
+
+      document.getElementById('tab-content-work').classList.add('hidden');
+      document.getElementById('tab-content-about').classList.add('hidden');
+      document.getElementById('tab-content-passion').classList.add('hidden');
+
+      document.getElementById('tab-content-' + tabKey).classList.remove('hidden');
+    }
+
+
+    // ----------------------------------------------------
+    // 5. 3D FAN CAROUSEL LOGIC (ATHENS EXPLORER)
+    // ----------------------------------------------------
+    const FAN_CARDS = [
+      { id: 1, title: 'Aura Pavilion', subtitle: 'Sustainable Timber', address: 'Oslo, Norway', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80', desc: 'A modern lightweight timber canopy structure integrating natural daylighting and passive solar design.' },
+      { id: 2, title: 'Horizon Tower', subtitle: 'High-Rise Residential', address: 'Singapore', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80', desc: 'A 42-story luxury residential skyscraper featuring kinetic solar shading and sky gardens.' },
+      { id: 3, title: 'Zenith Cultural Hub', subtitle: 'Civic Museum', address: 'Zurich, Switzerland', image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80', desc: 'Curved concrete civic center featuring acoustic halls and public roof plazas.' },
+      { id: 4, title: 'Veloce Innovation Center', subtitle: 'Commercial Tech', address: 'Austin, TX', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80', desc: 'An open-concept research facility wrapped in double-skin parametric glass facades.' },
+      { id: 5, title: 'Lumina Villa', subtitle: 'Residential Retreat', address: 'Nice, France', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80', desc: 'A cantilevered waterfront residence combining white concrete and floor-to-ceiling glass.' }
+    ];
+
+    let fanActiveIndex = 0;
+
+    function renderFanCarousel() {
+      const wrapper = document.getElementById('fan-card-wrapper');
+      wrapper.innerHTML = '';
+
+      FAN_CARDS.forEach((card, idx) => {
+        let offset = idx - fanActiveIndex;
+        if (Math.abs(offset) > 2) return;
+
+        let transform = '';
+        let zIndex = 10;
+        let opacity = 0.4;
+        let blur = 'blur(2px)';
+
+        if (offset === 0) {
+          transform = 'translateX(0%) scale(1) rotateY(0deg)';
+          zIndex = 30; opacity = 1; blur = 'none';
+        } else if (offset === -1) {
+          transform = 'translateX(-50%) scale(0.85) rotateY(18deg)';
+          zIndex = 20; opacity = 0.75; blur = 'blur(1px)';
+        } else if (offset === 1) {
+          transform = 'translateX(50%) scale(0.85) rotateY(-18deg)';
+          zIndex = 20; opacity = 0.75; blur = 'blur(1px)';
+        } else if (offset === -2) {
+          transform = 'translateX(-95%) scale(0.7) rotateY(30deg)';
+          zIndex = 10; opacity = 0.4; blur = 'blur(2px)';
+        } else if (offset === 2) {
+          transform = 'translateX(95%) scale(0.7) rotateY(-30deg)';
+          zIndex = 10; opacity = 0.4; blur = 'blur(2px)';
+        }
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'fan-card absolute w-[300px] sm:w-[360px] h-[440px] rounded-[28px] overflow-hidden border border-white/20 bg-neutral-900/90 backdrop-blur-2xl p-6 flex flex-col justify-between text-white cursor-pointer shadow-2xl';
+        cardEl.style.transform = transform;
+        cardEl.style.zIndex = zIndex;
+        cardEl.style.opacity = opacity;
+        cardEl.style.filter = blur;
+
+        cardEl.onclick = () => {
+          fanActiveIndex = idx;
+          renderFanCarousel();
+        };
+
+        cardEl.innerHTML = `
+          <div class="absolute inset-0 z-0">
+            <img src="${card.image}" alt="${card.title}" class="w-full h-full object-cover opacity-40 mix-blend-overlay">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+          </div>
+          <div class="relative z-10 flex items-center justify-between text-xs text-neutral-400 font-mono">
+            <span>${card.subtitle}</span>
+            <span>${card.id} / ${FAN_CARDS.length}</span>
+          </div>
+          <div class="relative z-10 space-y-2 mt-auto">
+            <h3 class="text-2xl font-bold font-outfit text-white">${card.title}</h3>
+            <p class="text-xs text-neutral-300 font-light leading-relaxed line-clamp-3">${card.desc}</p>
+            <div class="pt-2 border-t border-white/10 text-[11px] font-mono text-neutral-400">📍 ${card.address}</div>
+          </div>
+        `;
+
+        wrapper.appendChild(cardEl);
+      });
+
+      const activeCard = FAN_CARDS[fanActiveIndex];
+      document.getElementById('fan-pill-img').src = activeCard.image;
+      document.getElementById('fan-pill-title').innerText = 'My Projects — ' + activeCard.title;
+    }
+
+    function nextFanCard() {
+      fanActiveIndex = (fanActiveIndex + 1) % FAN_CARDS.length;
+      renderFanCarousel();
+    }
+
+    function prevFanCard() {
+      fanActiveIndex = (fanActiveIndex - 1 + FAN_CARDS.length) % FAN_CARDS.length;
+      renderFanCarousel();
+    }
+
+    renderFanCarousel();
+
+
+    // ----------------------------------------------------
+    // 6. MODAL DIALOG HANDLERS
+    // ----------------------------------------------------
+    function openContactModal() {
+      document.getElementById('contact-modal').classList.remove('hidden');
+      document.getElementById('contact-modal').classList.add('flex');
+    }
+    function closeContactModal() {
+      document.getElementById('contact-modal').classList.add('hidden');
+      document.getElementById('contact-modal').classList.remove('flex');
+      document.getElementById('modal-form-view').classList.remove('hidden');
+      document.getElementById('modal-success-view').classList.add('hidden');
+    }
+    function handleModalSubmit(e) {
+      e.preventDefault();
+      document.getElementById('modal-form-view').classList.add('hidden');
+      document.getElementById('modal-success-view').classList.remove('hidden');
+    }
+
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      document.getElementById('search-modal').classList.add('flex');
+    }
+    function closeSearchModal() {
+      document.getElementById('search-modal').classList.add('hidden');
+      document.getElementById('search-modal').classList.remove('flex');
+    }
+
+    function openSeriesModal() {
+      document.getElementById('series-modal').classList.remove('hidden');
+      document.getElementById('series-modal').classList.add('flex');
+    }
+    function closeSeriesModal() {
+      document.getElementById('series-modal').classList.add('hidden');
+      document.getElementById('series-modal').classList.remove('flex');
+    }
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>

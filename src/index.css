@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+}
+
+.font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Immersive UI Background Grid Pattern */
+.bg-grid-overlay {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
+
+/* Equalizer audio wave animation */
+@keyframes eqBar {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 22px;
+  }
+}
+
+.animate-eq-1 {
+  animation: eqBar 1.2s ease-in-out infinite 0s;
+}
+
+.animate-eq-2 {
+  animation: eqBar 0.9s ease-in-out infinite 0.2s;
+}
+
+.animate-eq-3 {
+  animation: eqBar 1.4s ease-in-out infinite 0.4s;
+}
+
+.animate-eq-4 {
+  animation: eqBar 0.8s ease-in-out infinite 0.1s;
+}
+
+.animate-eq-5 {
+  animation: eqBar 1.1s ease-in-out infinite 0.3s;
+}
+
+.animate-eq-6 {
+  animation: eqBar 1.3s ease-in-out infinite 0.5s;
+}
+
+/* Vertical text support */
+.writing-mode-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Scroll indicator bounce animation */
+@keyframes scrollDown {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.animate-scroll-down {
+  animation: scrollDown 2s ease-in-out infinite;
+}
+
+
